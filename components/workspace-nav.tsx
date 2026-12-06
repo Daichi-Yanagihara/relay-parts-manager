@@ -14,7 +14,6 @@ const items = [
 export function WorkspaceFrame({ children, userName, userId }: { children: React.ReactNode; userName: string; userId?: string }) {
   const path = usePathname()
   const [, entity, , view] = path.split('/')
-  const dashboard = entity === 'dashboard'
   const editor = path.endsWith('/new') || view === 'edit' || view === 'parts'
   const theme = view === 'parts' ? 'composition' : entity === 'units' || entity === 'parts' ? entity : 'models'
   const links = items.map(([href, label, Icon]) => (
@@ -23,11 +22,11 @@ export function WorkspaceFrame({ children, userName, userId }: { children: React
     </Link>
   ))
   const signOut = <form action={logout}><button><LogOut />ログアウト</button></form>
-  return <div className={`workspace-frame ${theme} ${dashboard ? 'dashboard-frame' : editor ? 'editor-frame' : 'catalog-frame'}`}>
+  return <div className={`workspace-frame ${theme} ${editor ? 'editor-frame' : 'catalog-frame'}`}>
     <header className="topbar">
       <Link className="brand" href="/dashboard"><Cpu /><strong>{editor ? '設計支援システム' : '用品管理システム'}</strong></Link>
-      {!dashboard && !editor && <nav className="top-nav" aria-label="業務メニュー">{links}</nav>}
-      {!dashboard && <details className="mobile-nav" key={path}><summary aria-label="メニュー"><Menu /></summary><nav aria-label="業務メニュー">{links}</nav></details>}
+      {!editor && <nav className="top-nav" aria-label="業務メニュー">{links}</nav>}
+      <details className="mobile-nav" key={path}><summary aria-label="メニュー"><Menu /></summary><nav aria-label="業務メニュー">{links}</nav></details>
       <details className="user-menu"><summary><UserRound /><span>{userName}</span><ChevronDown /></summary><div className="account-menu">{userId && <p className="issued-id">ユーザーID <code>{userId}</code></p>}{signOut}</div></details>
     </header>
     <div className="shell">
