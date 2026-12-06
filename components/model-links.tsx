@@ -8,7 +8,7 @@ import { message, request } from './request'
 
 type LinkRow = { quantity: number; created_at: string; unit: { id: number; unit_code: string; unit_name: string; unit_type: string } }
 
-export function ModelLinks({ id, links, units, readOnly }: { id: number; links: LinkRow[]; units: { id: number; label: string }[]; readOnly: boolean }) {
+export function ModelLinks({ id, links, units }: { id: number; links: LinkRow[]; units: { id: number; label: string }[] }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -54,14 +54,14 @@ export function ModelLinks({ id, links, units, readOnly }: { id: number; links: 
         quantity,
         <div className="relation-actions">
           <a className="button outline table-detail" href={`/units/${unit.id}`}>詳細<ChevronRight size={13} /></a>
-          {!readOnly && <details><summary>構成変更</summary><div className="actions">
+          <details><summary>構成変更</summary><div className="actions">
             <form key={`${unit.id}:${quantity}`} className="actions" onSubmit={event => save(event, unit.id)}>
               <input aria-label={`${unit.unit_name}の使用数量`} name="quantity" type="number" min={1} max={2147483647} defaultValue={quantity} required />
               <button disabled={busy}>更新</button>
             </form>
             <button className="danger" disabled={busy} onClick={() => {
               if (window.confirm(`${unit.unit_name}の紐付けを解除しますか？`)) void mutate(`${url}/${unit.id}`, 'DELETE', undefined, '紐付けを解除しました。')
-            }}>解除</button></div></details>}
+            }}>解除</button></div></details>
         </div>,
         dateLabel(created_at),
       ])} empty="登録されたユニットがありません。" />

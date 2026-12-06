@@ -30,10 +30,9 @@ export default async function Page({ params, searchParams }: Props) {
   const query = new URLSearchParams()
   for (const [key,value] of Object.entries(await searchParams)) if (typeof value === 'string') query.set(key,value)
   const [segment, view] = segments
-  if (session.guest && (segment === 'new' || view)) redirect(base)
   if (!segment) return <>
     {query.get('deleted') === '1' && <p role="status" className="success">削除しました。</p>}
-    <CatalogList db={db} entity={entity} params={query} readOnly={session.guest} />
+    <CatalogList db={db} entity={entity} params={query} />
   </>
   if (segment === 'new' && !view) return <div className={entity}>
     <Heading entity={entity} title={meta.label + '登録・編集'} />
@@ -75,18 +74,18 @@ export default async function Page({ params, searchParams }: Props) {
       <UnitComposition id={id} initial={parts} />
     </div>
   </div>
-  const linked = entity === 'models' ? await Promise.all([modelUnits(db, id), session.guest ? [] : choices(db, 'units')]) : null
+  const linked = entity === 'models' ? await Promise.all([modelUnits(db, id), choices(db, 'units')]) : null
   const usage = entity === 'parts' ? await partUsage(db, id) : []
   const files = entity === 'units' && !session.guest ? await unitFiles(db, id) : []
   return <div className="record-detail">
-    <Heading entity={entity} title={meta.label + '詳細'} actions={!session.guest && <>
+    <Heading entity={entity} title={meta.label + '詳細'} actions={<>
       {entity === 'units' && <Link className="button outline" href={recordPath + '/parts'}><Layers3 size={16} />用品構成を編集</Link>}
       <Link className="button outline" href={recordPath + '/edit'}><Pencil size={16} />編集</Link>
       <DeleteRecord entity={entity} id={id} label={String(row[meta.name])} />
     </>} />
     {query.get('saved') === '1' && <p role="status" className="success">保存しました。</p>}
     <section className="panel"><h2><Info />基本情報</h2>{facts(meta.fields.map(field => field.key).filter(key => entity !== 'parts' || !specifications.includes(key)))}</section>
-    {linked && <ModelLinks id={id} links={linked[0]} units={linked[1]} readOnly={session.guest} />}
+    {linked && <ModelLinks id={id} links={linked[0]} units={linked[1]} />}
     {entity === 'units' && <>
       <div className="detail-grid">
         <section className="panel"><h2><Layers3 />所属機種一覧</h2>

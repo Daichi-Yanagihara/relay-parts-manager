@@ -37,8 +37,8 @@ export function handle(run: (request: Request, path: string[], db: Awaited<Retur
       const user = await sessionUser()
       if (!user) throw new HttpError(401, 'ログインしてください。')
       const path = (await context.params).route
-      if (user.guest && (request.method !== 'GET' || path[0] === 'files' || (path[0] === 'units' && path[2] === 'files'))) {
-        throw new HttpError(403, 'ゲストは一覧・詳細の閲覧のみ利用できます。')
+      if (user.guest && (path[0] === 'files' || (path[0] === 'units' && path[2] === 'files'))) {
+        throw new HttpError(403, '添付資料は登録済みアカウントでご利用ください。')
       }
       return await run(request, path, await database(), user.id)
     } catch (cause) {

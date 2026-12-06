@@ -6,6 +6,6 @@ export default async function Workspace({ children }: { children: React.ReactNod
   const session = await sessionUser()
   if (!session) redirect('/login')
   const user = session.guest ? null : await profile(session.id)
-  const name = session.guest ? 'ゲスト（閲覧専用）' : user?.display_name || session.displayName || user?.user_id || 'ログインユーザー'
+  const name = session.guest ? 'ゲスト' : user?.display_name || session.displayName || user?.user_id || 'ログインユーザー'
   return <WorkspaceFrame userName={name} userId={user?.user_id}>{children}</WorkspaceFrame>
 }
