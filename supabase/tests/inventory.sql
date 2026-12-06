@@ -1,7 +1,7 @@
 -- Run with the migration and seed already applied, on a test database.
 begin;
 set local role authenticated;
-select set_config('request.jwt.claims', '{"role":"authenticated","is_anonymous":false}', true);
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000001","is_anonymous":false}', true);
 
 do $$
 declare
@@ -75,18 +75,17 @@ begin
 end;
 $$;
 
-select set_config('request.jwt.claims', '{"role":"authenticated","is_anonymous":true}', true);
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000002","is_anonymous":true}', true);
 do $$
 begin
   assert exists (select 1 from public.parts), 'a guest can read the catalog';
   assert not exists (select 1 from public.unit_files), 'a guest cannot read attachment metadata';
-  update public.parts set notes = 'guest-test' where part_code = 'P-001';
-  assert not found, 'a guest cannot update the catalog';
-  begin
-    insert into public.parts(part_code,part_name,category) values('GUEST-TEST','guest','test');
-    raise exception 'a guest cannot insert catalog records';
-  exception when insufficient_privilege then null;
-  end;
+  insert into public.parts(part_code,part_name,category) values('GUEST-TEST','guest','test');
+  assert exists (select 1 from public.parts where part_code = 'GUEST-TEST');
+  update public.parts set notes = 'guest-test' where part_code = 'GUEST-TEST';
+  assert found and exists (select 1 from public.parts where part_code = 'GUEST-TEST' and notes = 'guest-test');
+  delete from public.parts where part_code = 'GUEST-TEST';
+  assert found and not exists (select 1 from public.parts where part_code = 'GUEST-TEST');
 end;
 $$;
 

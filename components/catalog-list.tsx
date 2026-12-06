@@ -6,7 +6,7 @@ import { choices, HttpError, list } from '@/lib/data'
 import { Heading, Table } from './ui'
 import { PageSize } from './page-size'
 
-export async function CatalogList({ db, entity, params, readOnly }: { db: SupabaseClient; entity: Entity; params: URLSearchParams; readOnly: boolean }) {
+export async function CatalogList({ db, entity, params }: { db: SupabaseClient; entity: Entity; params: URLSearchParams }) {
   const meta = catalog[entity]
   const path = `/${entity}`
   const models = entity === 'units' ? await choices(db, 'models') : []
@@ -38,7 +38,7 @@ export async function CatalogList({ db, entity, params, readOnly }: { db: Supaba
   }
   const labels = meta.columns.map(key => key === 'id' ? 'ID' : key === 'lead_time_days' ? 'LT' : labelFor(entity, key))
   return <div className="record-list">
-    <Heading entity={entity} title={meta.label + '一覧'} actions={!readOnly && <Link className="button primary" href={path + '/new'}><Plus size={17} />新規登録</Link>} />
+    <Heading entity={entity} title={meta.label + '一覧'} actions={<Link className="button primary" href={path + '/new'}><Plus size={17} />新規登録</Link>} />
     <form method="get" action={path} className="filters" key={params.toString()} aria-label="検索条件">
       {filters.map(key => {
         const label = key === 'model_id' ? '所属機種' : labelFor(entity, key)
