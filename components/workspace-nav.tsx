@@ -22,7 +22,7 @@ export function WorkspaceFrame({ children, userName, userId }: { children: React
   ))
   return <div className={`workspace-frame catalog-frame ${theme}`}>
     <header className="topbar">
-      <Link className="brand" href="/dashboard"><Cpu /><strong>用品管理システム</strong></Link>
+      <Link className="brand" href="/dashboard"><Cpu /><strong>構成管理システム</strong></Link>
       <nav className="top-nav" aria-label="業務メニュー">{links}</nav>
       <details className="mobile-nav" key={path}><summary aria-label="メニュー"><Menu /></summary><nav aria-label="業務メニュー">{links}</nav></details>
       <details className="user-menu">
