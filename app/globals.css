@@ -74,7 +74,7 @@ h2 > svg { width: 1.2em; height: 1.2em; flex: none; }
 .brand > strong { font-size: 15px; font-weight: 800; }
 .user-menu { position: relative; flex: none; }
 .user-menu summary { gap: 8px; white-space: nowrap; font-size: 12px; }
-.user-menu summary svg, .sidebar button svg { width: 17px; height: 17px; }
+.user-menu summary svg { width: 17px; height: 17px; }
 .user-menu summary svg:last-child { width: 12px; height: 12px; }
 .account-menu { position: absolute; z-index: 4; right: 0; top: calc(100% + 9px); width: max-content; max-width: min(310px, 82vw); color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .issued-id { margin-block: 8px; font-weight: 650; }
@@ -91,6 +91,7 @@ dl.issued-id dd + dt { margin-top: 8px; }
 body:has(.catalog-frame) { background: linear-gradient(145deg, #ffffff21, #ffffff58), #e7f0fc; }
 body:has(.catalog-frame.units) { background-color: #e2f3ee; }
 body:has(.catalog-frame.parts) { background-color: #eceafd; }
+body:has(.catalog-frame.composition) { background-color: #fcf1e0; }
 .catalog-frame { background: var(--theme-card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 16px #516c9c11; }
 .catalog-frame .topbar { background: #ffffff32; }
 .catalog-frame .workspace { padding: 16px 20px 20px; }
@@ -143,53 +144,29 @@ td a { white-space: nowrap; }
 .dash-card .tile-icon { width: clamp(26px,3vw,40px); height: auto; flex: none; color: var(--accent); stroke-width: 1.6; }
 .dash-card p { margin-top: 3px; color: var(--muted); }
 
-.editor-frame .topbar { min-height: clamp(55px,5vw,77px); background: var(--navy); color: white; padding-inline: 2.2%; }
-.editor-frame .brand { gap: 15px; }
-.editor-frame .brand > strong { font-size: clamp(19px,2vw,31px); }
-.editor-frame .brand > svg { width: clamp(27px,2.9vw,44px); height: auto; }
-.editor-frame .user-menu summary { font-size: clamp(12px,1.35vw,20px); }
-.editor-frame .shell { display: grid; grid-template-columns: clamp(175px,17vw,262px) minmax(0,1fr); min-height: calc(100dvh - clamp(55px,5vw,77px)); }
-.editor-frame .sidebar { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: clamp(21px,2.4vw,39px) 13px; border-right: 1px solid var(--line); background: #ffffff48; }
-.sidebar nav { display: grid; gap: 4px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
-.sidebar a, .sidebar button { display: flex; align-items: center; gap: 13px; padding: 10px clamp(9px,1.2vw,19px); border-radius: 10px; font-size: clamp(14px,1.45vw,23px); font-weight: 750; }
-.sidebar a svg { width: 1.3em; height: 1.3em; flex: none; }
-.sidebar a[aria-current] { color: var(--accent); background: var(--theme-active); }
-.sidebar a:hover { background: var(--theme-active); }
-.sidebar form { border-top: 1px solid var(--line); padding-top: 10px; }
-.sidebar button { background: transparent; border: 0; }
-.editor-frame .workspace { padding: clamp(14px,1.65vw,26px) clamp(14px,1.65vw,26px) 28px; }
-.editor-frame .crumb { margin: 0 0 18px 12px; font-size: clamp(12px,1.2vw,19px); font-weight: 650; color: var(--ink); }
-.editor-frame .page-title { margin: 0 0 20px 12px; }
-.editor-frame h1 { font-size: clamp(23px,2.6vw,41px); }
-.master-form, .composition-card { padding: clamp(12px,1.45vw,24px); border-radius: 16px; box-shadow: 0 4px 12px #46658b0d; }
+.master-form, .composition-card { padding: 12px; }
 .form-section { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
 .form-section + .form-section { margin-top: 18px; }
 .form-section h2, .composition-editor > .section-title { background: var(--theme-tint); padding: 10px 15px; }
-.editor-frame h2 { font-size: clamp(16px, 1.65vw, 26px); }
 .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
 .single-form { grid-template-columns: minmax(0,1fr); }
 .field-row { display: grid; grid-template-columns: minmax(105px,34%) minmax(0,1fr); border-bottom: 1px solid var(--line); }
 .field-row.wide, .single-form .field-row, .form-section > .field-row { grid-template-columns: minmax(105px,var(--label-width,23%)) minmax(0,1fr); }
 .parts .field-row.wide { --label-width: 17%; }
-.field-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px clamp(8px,1.35vw,21px); background: var(--theme-tint); font-size: clamp(13px,1.35vw,21px); font-weight: 750; }
-.field-control { display: block; padding: 8px clamp(7px,1.1vw,17px); }
-.field-control input, .field-control select, .field-control textarea { min-height: clamp(36px,3.2vw,50px); border-radius: 9px; font-size: clamp(14px,1.37vw,21px); }
-.field-control textarea { min-height: clamp(72px,7.4vw,115px); }
-.form-actions { margin-top: clamp(17px,2.3vw,36px); justify-content: flex-end; gap: 12px; }
-.form-actions .button, .form-actions button { min-width: min(190px,46%); min-height: clamp(42px,3.8vw,59px); font-size: clamp(15px,1.45vw,23px); border-radius: 9px; }
-.form-actions .primary { background: #0844ad; }
-.editor-frame .composition-page .page-title, .units.editor-frame .workspace > div > .page-title { margin: 0; padding: clamp(12px,1.45vw,24px); border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; background: #ffffffbc; }
-.composition-card, .units.editor-frame .master-form { border-top: 0; border-radius: 0 0 16px 16px; padding-top: 0; }
-.composition-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid var(--line); overflow: hidden; border-radius: 10px; margin: 0 0 22px; font-size: clamp(13px,1.4vw,22px); }
+.field-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; background: var(--theme-tint);  font-weight: 750; }
+.field-control { display: block; padding: 6px 8px; }
+.field-control input, .field-control select, .field-control textarea { min-height: 36px; }
+.field-control textarea { min-height: 80px; }
+.form-actions { margin-top: 16px; justify-content: flex-end; gap: 12px; }
+.form-actions .button, .form-actions button { min-width: min(100px,46%); }
+.composition-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid var(--line); overflow: hidden; border-radius: 10px; margin: 0 0 14px; }
 .composition-facts > div { grid-template-columns: minmax(106px,34%) minmax(0,1fr); }
 .composition-facts > .wide { grid-template-columns: minmax(106px,17%) minmax(0,1fr); border-top: 1px solid var(--line); }
 .composition-facts dt { background: #e9edf1; }
 .composition-editor > .section-title { border-radius: 9px 9px 0 0; }
 .composition-editor > .table-wrap { border-radius: 0 0 9px 9px; padding: 7px; }
-.composition-editor td, .composition-editor th { font-size: clamp(13px,1.4vw,22px); padding: 7px 12px; }
+.composition-editor td, .composition-editor th { padding: 5px 9px; }
 .composition-editor td input { text-align: center; }
-.composition-editor .form-actions { justify-content: space-between; }
-.composition-editor .form-actions .primary { background: #233d60; border-color: #233d60; }
 dialog { padding: 18px; border: 1px solid var(--line); border-radius: 12px; width: min(600px,calc(100% - 24px)); max-height: 85dvh; margin: auto; }
 dialog::backdrop { background: #10284777; }
 
@@ -232,7 +209,7 @@ dialog::backdrop { background: #10284777; }
 }
 @media (max-width: 760px) {
   .catalog-frame { width: auto; margin: 14px 10px; }
-  .top-nav, .editor-frame .sidebar { display: none; }
+  .top-nav { display: none; }
   .topbar { min-height: 46px; }
   .brand { margin-right: auto; }
   .mobile-nav { display: block; position: relative; }
@@ -242,7 +219,6 @@ dialog::backdrop { background: #10284777; }
   .mobile-nav a { display: flex; align-items: center; gap: 7px; padding: 7px; }
   .mobile-nav a svg { width: 15px; height: 15px; }
   .mobile-nav a[aria-current] { color: var(--accent); background: var(--theme-active); }
-  .editor-frame .shell { display: block; }
   .dashboard-grid, .detail-grid { grid-template-columns: 1fr; }
   .dash-card { min-height: 64px; }
   .form-grid { grid-template-columns: minmax(0,1fr); }
@@ -255,7 +231,5 @@ dialog::backdrop { background: #10284777; }
   .composition-facts { grid-template-columns: 1fr; }
   .composition-facts > div, .composition-facts > .wide { grid-template-columns: minmax(95px,38%) minmax(0,1fr); }
   .composition-facts > div + div { border-top: 1px solid var(--line); }
-  .editor-frame .brand { gap: 6px; }
-  .editor-frame .brand > strong { font-size: 16px; }
 }
 
