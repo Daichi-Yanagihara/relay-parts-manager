@@ -1,22 +1,16 @@
-# 電力保護リレー装置 用品管理システム
-
+# 電力保護リレー装置 構成管理システム
 機種・ユニット・用品の構成情報を一元管理し、用品を変更するときに影響を受ける機種やユニットをすぐに確認するためのシステムです。
 
 ## アプリ概要
-
 Next.jsとSupabaseで開発した、保護リレー装置の構成管理Webアプリです。機種から構成ユニット・用品をたどれるほか、**用品から使用先の機種・ユニットと使用数量を逆引き**できます。デモには架空のデータを使用しています。
 
 ## サイトイメージ
 
-ダッシュボードの設計イメージ
-
-![ダッシュボードの設計イメージ](./docs/ダッシュボード画面.png)
-
-<!-- 実際の画面キャプチャを掲載する場合は docs/ に保存し、上の画像パスと説明を置き換えてください。 -->
+![ログイン画面](./docs/機種一覧画面.png)
 
 ## サイトURL
 
-[デモサイトを開く](https://relay-parts-manager.vercel.app)。
+https://relay-parts-manager.vercel.app
 
 公開後は、ログイン画面中央のカードにある **「ゲストログイン」** を押すと、メールアドレスやパスワードの入力なしで内容を試せます。
 
@@ -24,10 +18,7 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成管理Webア�
 2. 用品コード `P-001` を検索し、該当する用品の **「詳細」** を開きます。
 3. **「使用先ユニット一覧」** で、使用先の機種・ユニットと使用数量を確認できます。
 
-ゲストは一覧・詳細・逆引きを閲覧できます。
-
 ## 使用技術
-
 - **フロントエンド・サーバー** — Next.js 16（App Router／Route Handlers）、React 19、TypeScript
 - **UI** — Tailwind CSS 4、Lucide React
 - **入力検証** — Zod
@@ -37,11 +28,9 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成管理Webア�
 - **デプロイ先（予定）** — Vercel
 
 ## 設計ドキュメント
+[要件定義・基本設計・詳細設計の一覧_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1yBssPgoUI_8TMwVZA2hWOLQj3-l7oirLB2FQ1YJgCww/edit?usp=sharing)
 
-詳細設計書（Googleスプレッドシート） — URL掲載準備中<br>
 詳細設計時のワイヤーフレーム、ER図、ワークフロー図の画像はdocsディレクトリに格納しています。（[こちらからアクセス](./docs/)）
-
-<!-- スプレッドシートを共有できる状態にしたら、1行目を [詳細設計書（Googleスプレッドシート）](共有URL) に置き換えてください。 -->
 
 ## 機能一覧
 
@@ -55,18 +44,14 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成管理Webア�
 
 ## テスト・修正の設計及び実施書
 
-テスト・修正の設計及び実施書 — URL掲載準備中
-
-<!-- 公開後、上の行を [テスト・修正の設計及び実施書](共有URL) に置き換えてください。 -->
+[テスト・修正の設計及び実施書_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1DKEVoMVx5MkollmosyDTlVSvSfxfduljsasU-CwzJXM/edit?usp=sharing)
 
 - [入力検証テスト](./tests/catalog.test.ts)で、必須項目、数量、単価、LT、重複、検索条件を確認できます。
 - [SQLテスト](./supabase/tests/inventory.sql)で、逆引きの関連、ゲスト権限、関連データの削除制限、一括更新のロールバックを確認できます。
 
 ## アプリの改善案
 
-改善案の資料 — URL掲載準備中
-
-<!-- 公開後、上の行を [アプリの改善案](共有URL) に置き換えてください。 -->
+[アプリの改善案_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1cloBXOuYtSYKI_19MN-bYcNsx5dffMjf82BcEO-ODDw/edit?usp=sharing)
 
 ## 備考
 
