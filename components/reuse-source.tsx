@@ -30,7 +30,7 @@ export function ReuseSource({ label, sources, apply, description, disabled = fal
         <option value="">流用元を選択</option>
         {sources.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
       </select></label>
-      <button type="button" className="outline" disabled={!source || pending || disabled} onClick={reuse}><Copy size={15} />{pending ? '読み込み中…' : '流用する'}</button>
+      <button type="button" className="outline" disabled={!source || pending || disabled} onClick={reuse}><Copy size={15} />{pending ? '読み込み中…' : '流用'}</button>
     </div>
     {notice.text && <p role={notice.error ? 'alert' : 'status'} className={notice.error ? 'error' : 'notice'}>{notice.text}</p>}
   </div>

@@ -45,7 +45,7 @@ export function CatalogFiles({ entity, recordId, files, canManage }: { entity: A
     finally { setBusy(false) }
   }
   return <section className="panel">
-    <h2><FileText />添付資料・マニュアル</h2>
+    <h2><FileText />添付資料</h2>
     <Table headers={['ファイル名','登録日','更新日','操作']} rows={files.map(file => [
       file.file_name, dateLabel(file.created_at), dateLabel(file.updated_at),
       <div className="actions"><a className="button outline" href={`/api/files/${file.id}/catalog-download`}><Download size={16} />ダウンロード</a>
