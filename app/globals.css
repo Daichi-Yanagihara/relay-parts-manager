@@ -113,7 +113,7 @@ body:has(.catalog-frame.composition) { background-color: #fcf1e0; }
 .record-facts dd { white-space: pre-wrap; }
 .detail-grid .record-facts > div { grid-template-columns: minmax(90px, 28%) minmax(0,1fr); }
 .relation-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.relation-actions summary { color: var(--muted); font-size: .84em; text-decoration: underline; }
+.relation-actions summary { list-style: none; }
 .relation-actions details[open] { order: 1; flex: 1 1 100%; }
 .relation-actions details > div { margin-top: 4px; }
 
