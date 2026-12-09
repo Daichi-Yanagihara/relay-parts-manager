@@ -1,5 +1,6 @@
 'use client'
 import { useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChevronRight, Layers3, Plus } from 'lucide-react'
 import { dateLabel, quantitySchema } from '@/lib/catalog'
@@ -53,8 +54,9 @@ export function ModelLinks({ id, links, units }: { id: number; links: LinkRow[];
         unit.unit_code, <RecordLink entity="units" id={unit.id}>{unit.unit_name}</RecordLink>, unit.unit_type,
         quantity,
         <div className="relation-actions">
+          <Link className="button primary table-detail" href={`/units/${unit.id}/parts`}><Layers3 size={14} />構成用品を編集</Link>
           <a className="button outline table-detail" href={`/units/${unit.id}`}>詳細<ChevronRight size={13} /></a>
-          <details><summary>構成変更</summary><div className="actions">
+          <details><summary className="button table-detail">数量・紐付け</summary><div className="actions">
             <form key={`${unit.id}:${quantity}`} className="actions" onSubmit={event => save(event, unit.id)}>
               <input aria-label={`${unit.unit_name}の使用数量`} name="quantity" type="number" min={1} max={2147483647} defaultValue={quantity} required />
               <button disabled={busy}>更新</button>
