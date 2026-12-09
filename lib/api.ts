@@ -37,8 +37,11 @@ export function handle(run: (request: Request, path: string[], db: Awaited<Retur
       const user = await sessionUser()
       if (!user) throw new HttpError(401, 'ログインしてください。')
       const path = (await context.params).route
-      if (user.guest && (path[0] === 'files' || (path[0] === 'units' && path[2] === 'files'))) {
-        throw new HttpError(403, '添付資料は登録済みアカウントでご利用ください。')
+      const catalogFileRoute = (path[0] === 'models' || path[0] === 'parts') && path[2] === 'files'
+      const guestFileRoute = (catalogFileRoute && !path[3] && ['GET', 'POST'].includes(request.method)) ||
+        (path[0] === 'files' && path[2] === 'catalog-download' && request.method === 'GET')
+      if (user.guest && (path[0] === 'files' || path[2] === 'files') && !guestFileRoute) {
+        throw new HttpError(403, 'この添付資料操作には登録済みアカウントが必要です。')
       }
       return await run(request, path, await database(), user.id)
     } catch (cause) {

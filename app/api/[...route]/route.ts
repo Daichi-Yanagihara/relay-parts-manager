@@ -2,13 +2,24 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { body, handle, input, response } from '@/lib/api'
 import { catalog, compositionItem, compositionItems, entitySchema, idSchema, membershipSchema, quantitySchema, schemas } from '@/lib/catalog'
-import { detail, HttpError, list, modelUnits, partUsage, requireRecord, result, unitFiles, unitModels, unitParts } from '@/lib/data'
-import { fileDownload, fileSave } from '@/lib/files'
+import { catalogFiles, detail, HttpError, list, modelUnits, partUsage, requireRecord, result, unitFiles, unitModels, unitParts } from '@/lib/data'
+import { fileDelete, fileDownload, fileSave } from '@/lib/files'
 import { profile } from '@/lib/session'
 
 const missing = () => new HttpError(404, '対象のAPIが見つかりません。')
 
 async function modelLink(request: Request, db: SupabaseClient, modelId: number, rawUnitId?: string) {
+  if (request.method === 'POST' && rawUnitId === 'reuse') {
+    const { source_id } = input(z.object({ source_id: idSchema }), await body(request))
+    if (source_id === modelId) throw new HttpError(422, '別の機種を流用元に指定してください。')
+    await Promise.all([requireRecord(db, 'models', modelId), requireRecord(db, 'models', source_id)])
+    const source = await modelUnits(db, source_id)
+    if (!source.length) return response({ added: 0 })
+    const inserted = result(await db.from('model_units').upsert(source.map(row => ({
+      model_id: modelId, unit_id: row.unit.id, quantity: row.quantity,
+    })), { onConflict: 'model_id,unit_id', ignoreDuplicates: true }).select('id'))
+    return response({ added: inserted?.length ?? 0 })
+  }
   if (request.method === 'POST' && !rawUnitId) {
     const { unit_id, quantity } = input(z.object({ unit_id: idSchema, quantity: quantitySchema }), await body(request))
     await Promise.all([requireRecord(db, 'models', modelId), requireRecord(db, 'units', unit_id)])
@@ -71,8 +82,8 @@ const route = handle(async (request, path, db, user) => {
   const method = request.method
   if (path.length > 4) throw missing()
   if (root === 'profile' && path.length === 1 && method === 'GET') return response(await profile(user))
-  if (root === 'files' && section === 'download' && !child && method === 'GET') {
-    return fileDownload(db, input(idSchema, rawId))
+  if (root === 'files' && (section === 'download' || section === 'catalog-download') && !child && method === 'GET') {
+    return fileDownload(db, input(idSchema, rawId), section === 'catalog-download')
   }
   const parsed = entitySchema.safeParse(root)
   if (!parsed.success) throw missing()
@@ -85,13 +96,14 @@ const route = handle(async (request, path, db, user) => {
       await requireRecord(db, 'parts', id)
       return response(await partUsage(db, id))
     }
-    if (entity === 'units' && section === 'files') {
+    if (section === 'files') {
       if (!child && method === 'GET') {
-        await requireRecord(db, 'units', id)
-        return response(await unitFiles(db, id))
+        await requireRecord(db, entity, id)
+        return response(entity === 'units' ? await unitFiles(db, id) : await catalogFiles(db, entity, id))
       }
+      if (child && method === 'DELETE' && entity !== 'units') return fileDelete(db, entity, id, input(idSchema, child))
       if ((!child && method === 'POST') || (child && method === 'PATCH')) {
-        return fileSave(request, db, id, child ? input(idSchema, child) : null)
+        return fileSave(request, db, entity, id, child ? input(idSchema, child) : null, user)
       }
     }
     throw missing()
