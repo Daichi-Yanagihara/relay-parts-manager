@@ -8,8 +8,10 @@ import type { PartChoice } from '@/lib/data'
 import { message, request } from './request'
 import { RecordLink, Table } from './ui'
 
+import { ReuseSource, type ReuseChoice } from './reuse-source'
+
 type Draft = { part: PartChoice; quantity: string }
-export function UnitComposition({ id, initial }: { id: number; initial: { part: PartChoice; quantity: number }[] }) {
+export function UnitComposition({ id, initial, sources }: { id: number; initial: { part: PartChoice; quantity: number }[]; sources: ReuseChoice[] }) {
   const router = useRouter()
   const [draft, setDraft] = useState<Draft[]>(initial.map(item => ({ part: item.part, quantity: String(item.quantity) })))
   const [keyword, setKeyword] = useState('')
@@ -62,6 +64,13 @@ export function UnitComposition({ id, initial }: { id: number; initial: { part: 
     <div className="section-title"><h2><Layers3 />構成用品一覧</h2><button className="compose" disabled={busy} onClick={() => {
       setOpen(true); dialog.current?.showModal()
     }}><Plus size={17} />構成品を追加</button></div>
+    <ReuseSource label="構成用品を流用するユニット" sources={sources.filter(item => item.id !== id)} disabled={busy} apply={async source => {
+      const rows = await request<typeof initial>(`/api/units/${source}/parts`, 'GET')
+      if (!rows.length) return '流用元に構成用品がありません。'
+      setDraft(current => [...current, ...rows.filter(row => !current.some(item => item.part.id === row.part.id))
+        .map(row => ({ part: row.part, quantity: String(row.quantity) }))])
+      return '未追加の用品を反映しました。数量・構成を編集して保存できます。'
+    }} />
     <Table headers={['No.','用品コード','用品名','型番','数量','操作']}
       rows={draft.map(({ part, quantity }, index) => [
         index + 1, part.part_code, <RecordLink entity="parts" id={part.id}>{part.part_name}</RecordLink>, part.part_number || '—',

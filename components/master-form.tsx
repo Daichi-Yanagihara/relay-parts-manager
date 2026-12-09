@@ -1,20 +1,31 @@
 'use client'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Info, Layers3, Save } from 'lucide-react'
 import { catalog, schemas, type Entity, type Row } from '@/lib/catalog'
 import { message, request, RequestError } from './request'
 
-type Choice = { id: number; label: string }
-export function MasterForm({ entity, record, models = [], originalModel }: { entity: Entity; record?: Row; models?: Choice[]; originalModel?: number }) {
+import { ReuseSource, type ReuseChoice as Choice } from './reuse-source'
+export function MasterForm({ entity, record, models = [], originalModel, sources }: { entity: Entity; record?: Row; models?: Choice[]; originalModel?: number; sources: Choice[] }) {
   const router = useRouter()
+  const formRef = useRef<HTMLFormElement>(null)
+  const [prefill, setPrefill] = useState<{ values: Row; version: number }>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [fields, setFields] = useState<Record<string,string>>({})
   const meta = catalog[entity]
   const base = `/${entity}`
   const target = record ? `${base}/${record.id}` : base
+  async function reuse(source: number) {
+    const values = await request<Row>(`/api${base}/${source}`, 'GET')
+    const form = formRef.current
+    if (!form) return ''
+    const code = String(new FormData(form).get(meta.code) ?? '')
+    setPrefill(previous => ({ values: { ...values, [meta.code]: code }, version: (previous?.version ?? 0) + 1 }))
+    setFields({})
+    return '入力欄に反映しました。内容を確認し、必要に応じて変更して保存してください。'
+  }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
@@ -52,9 +63,9 @@ export function MasterForm({ entity, record, models = [], originalModel }: { ent
   function fieldRow(key: string) {
       const field = meta.fields.find(item => item.key === key)!
       const textarea = field.type === 'textarea' || key === 'purpose'
-      const defaultValue = record?.[field.key] ?? ''
+      const defaultValue = (prefill?.values ?? record)?.[field.key] ?? ''
       const attrs = { name: field.key, defaultValue, required: field.required, 'aria-invalid': Boolean(fields[field.key]) }
-      return <label key={field.key} className={`field-row ${textarea ? 'wide' : ''}`}>
+      return <label key={`${field.key}:${prefill?.version ?? 0}`} className={`field-row ${textarea ? 'wide' : ''}`}>
         <span className="field-label">{field.label} {field.required && <small>必須</small>}</span>
         <span className="field-control">
         {textarea ? <textarea {...attrs} placeholder={placeholders[key]} maxLength={field.max} />
@@ -70,7 +81,8 @@ export function MasterForm({ entity, record, models = [], originalModel }: { ent
   const fieldOrder = entity === 'parts'
     ? ['part_code','category','part_name','subcategory','part_number','manufacturer','unit_price','unit','lead_time_days','specifications','notes']
     : meta.fields.map(field => field.key)
-  return <form className="panel master-form" onSubmit={save} noValidate>
+  return <form ref={formRef} className="panel master-form" onSubmit={save} noValidate>
+    <ReuseSource label={`入力内容を流用する${meta.label}`} description="現在入力しているコードや所属機種を使い、その他の入力欄に流用元の内容を反映します。" sources={sources.filter(item => item.id !== record?.id)} apply={reuse} disabled={busy} />
     <section className="form-section"><h2><Info />{meta.label}情報</h2>
       <div className={`form-grid ${entity === 'models' ? 'single-form' : ''}`}>{fieldOrder.map(fieldRow)}</div>
     </section>

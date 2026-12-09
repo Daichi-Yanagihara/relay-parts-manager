@@ -9,6 +9,17 @@ import { profile } from '@/lib/session'
 const missing = () => new HttpError(404, '対象のAPIが見つかりません。')
 
 async function modelLink(request: Request, db: SupabaseClient, modelId: number, rawUnitId?: string) {
+  if (request.method === 'POST' && rawUnitId === 'reuse') {
+    const { source_id } = input(z.object({ source_id: idSchema }), await body(request))
+    if (source_id === modelId) throw new HttpError(422, '別の機種を流用元に指定してください。')
+    await Promise.all([requireRecord(db, 'models', modelId), requireRecord(db, 'models', source_id)])
+    const source = await modelUnits(db, source_id)
+    if (!source.length) return response({ added: 0 })
+    const inserted = result(await db.from('model_units').upsert(source.map(row => ({
+      model_id: modelId, unit_id: row.unit.id, quantity: row.quantity,
+    })), { onConflict: 'model_id,unit_id', ignoreDuplicates: true }).select('id'))
+    return response({ added: inserted?.length ?? 0 })
+  }
   if (request.method === 'POST' && !rawUnitId) {
     const { unit_id, quantity } = input(z.object({ unit_id: idSchema, quantity: quantitySchema }), await body(request))
     await Promise.all([requireRecord(db, 'models', modelId), requireRecord(db, 'units', unit_id)])

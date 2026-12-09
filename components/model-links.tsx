@@ -7,9 +7,11 @@ import { dateLabel, quantitySchema } from '@/lib/catalog'
 import { RecordLink, Table } from './ui'
 import { message, request } from './request'
 
+import { ReuseSource, type ReuseChoice } from './reuse-source'
+
 type LinkRow = { quantity: number; created_at: string; unit: { id: number; unit_code: string; unit_name: string; unit_type: string } }
 
-export function ModelLinks({ id, links, units }: { id: number; links: LinkRow[]; units: { id: number; label: string }[] }) {
+export function ModelLinks({ id, links, units, sources }: { id: number; links: LinkRow[]; units: ReuseChoice[]; sources: ReuseChoice[] }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -43,6 +45,11 @@ export function ModelLinks({ id, links, units }: { id: number; links: LinkRow[];
     <div className="section-title"><h2><Layers3 />ユニット一覧</h2>
       {available.length > 0 && <button type="button" className="primary" aria-expanded={adding} onClick={() => setAdding(!adding)}><Plus size={15} />ユニットを追加</button>}
     </div>
+    <ReuseSource label="ユニット構成を流用する機種" description="流用すると、流用元と同じユニットをこの機種に追加します。機種ごとの数量は個別に変更できます。ユニット内の用品構成は、同じユニットを使う機種で共有されます。" sources={sources.filter(item => item.id !== id)} disabled={busy} apply={async source => {
+      const copied = await request<{ added: number }>(`${url}/reuse`, 'POST', { source_id: source })
+      router.refresh()
+      return copied.added ? `${copied.added}件のユニットを追加しました。構成用品は既存のユニットを共有します。` : '追加できるユニットはありませんでした。'
+    }} />
     {adding && available.length > 0 && <form className="actions panel-inset" onSubmit={save}>
       <label>ユニット<select name="unit_id" required defaultValue=""><option value="">選択してください</option>{available.map(unit => <option key={unit.id} value={unit.id}>{unit.label}</option>)}</select></label>
       <label>使用数量<input name="quantity" type="number" min={1} max={2147483647} defaultValue={1} required /></label>
