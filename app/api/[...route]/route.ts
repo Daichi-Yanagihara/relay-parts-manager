@@ -2,8 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { body, handle, input, response } from '@/lib/api'
 import { catalog, compositionItem, compositionItems, entitySchema, idSchema, membershipSchema, quantitySchema, schemas } from '@/lib/catalog'
-import { detail, HttpError, list, modelUnits, partUsage, requireRecord, result, unitFiles, unitModels, unitParts } from '@/lib/data'
-import { fileDownload, fileSave } from '@/lib/files'
+import { catalogFiles, detail, HttpError, list, modelUnits, partUsage, requireRecord, result, unitFiles, unitModels, unitParts } from '@/lib/data'
+import { fileDelete, fileDownload, fileSave } from '@/lib/files'
 import { profile } from '@/lib/session'
 
 const missing = () => new HttpError(404, '対象のAPIが見つかりません。')
@@ -82,8 +82,8 @@ const route = handle(async (request, path, db, user) => {
   const method = request.method
   if (path.length > 4) throw missing()
   if (root === 'profile' && path.length === 1 && method === 'GET') return response(await profile(user))
-  if (root === 'files' && section === 'download' && !child && method === 'GET') {
-    return fileDownload(db, input(idSchema, rawId))
+  if (root === 'files' && (section === 'download' || section === 'catalog-download') && !child && method === 'GET') {
+    return fileDownload(db, input(idSchema, rawId), section === 'catalog-download')
   }
   const parsed = entitySchema.safeParse(root)
   if (!parsed.success) throw missing()
@@ -96,13 +96,14 @@ const route = handle(async (request, path, db, user) => {
       await requireRecord(db, 'parts', id)
       return response(await partUsage(db, id))
     }
-    if (entity === 'units' && section === 'files') {
+    if (section === 'files') {
       if (!child && method === 'GET') {
-        await requireRecord(db, 'units', id)
-        return response(await unitFiles(db, id))
+        await requireRecord(db, entity, id)
+        return response(entity === 'units' ? await unitFiles(db, id) : await catalogFiles(db, entity, id))
       }
+      if (child && method === 'DELETE' && entity !== 'units') return fileDelete(db, entity, id, input(idSchema, child))
       if ((!child && method === 'POST') || (child && method === 'PATCH')) {
-        return fileSave(request, db, id, child ? input(idSchema, child) : null)
+        return fileSave(request, db, entity, id, child ? input(idSchema, child) : null)
       }
     }
     throw missing()

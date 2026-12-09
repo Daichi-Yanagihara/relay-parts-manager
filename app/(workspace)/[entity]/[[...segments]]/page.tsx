@@ -2,13 +2,13 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, FileText, Info, Layers3, Pencil } from 'lucide-react'
 import { catalog, entitySchema, idSchema, type Row } from '@/lib/catalog'
-import { choices, detail, HttpError, modelUnits, partUsage, unitFiles, unitModels, unitParts } from '@/lib/data'
+import { choices, detail, HttpError, modelUnits, partUsage, catalogFiles, unitModels, unitParts } from '@/lib/data'
 import { database, sessionUser } from '@/lib/session'
 import { CatalogList } from '@/components/catalog-list'
 import { MasterForm } from '@/components/master-form'
 import { DeleteRecord } from '@/components/delete-record'
 import { ModelLinks } from '@/components/model-links'
-import { UnitFiles } from '@/components/unit-files'
+import { CatalogFiles } from '@/components/catalog-files'
 import { UnitComposition } from '@/components/unit-composition'
 import { Heading, RecordLink, Table } from '@/components/ui'
 
@@ -76,7 +76,7 @@ export default async function Page({ params, searchParams }: Props) {
   </div>
   const linked = entity === 'models' ? await Promise.all([modelUnits(db, id), choices(db, 'units')]) : null
   const usage = entity === 'parts' ? await partUsage(db, id) : []
-  const files = entity === 'units' && !session.guest ? await unitFiles(db, id) : []
+  const files = entity !== 'units' && !session.guest ? await catalogFiles(db, entity, id) : []
   return <div className="record-detail">
     <Heading entity={entity} title={meta.label + '詳細'} actions={<>
       {entity === 'units' && <Link className="button outline" href={recordPath + '/parts'}><Layers3 size={16} />用品構成を編集</Link>}
@@ -87,14 +87,12 @@ export default async function Page({ params, searchParams }: Props) {
     <section className="panel"><h2><Info />基本情報</h2>{facts(meta.fields.map(field => field.key).filter(key => entity !== 'parts' || !specifications.includes(key)))}</section>
     {linked && <ModelLinks id={id} links={linked[0]} units={linked[1]} sources={await choices(db, 'models')} />}
     {entity === 'units' && <>
-      <div className="detail-grid">
         <section className="panel"><h2><Layers3 />所属機種一覧</h2>
           <Table headers={['機種コード','機種名','使用数量']} rows={memberships.map(({ model, quantity }) => [
             model.model_code, <RecordLink entity="models" id={model.id}>{model.model_name}</RecordLink>, quantity,
           ])} empty="所属機種なし" />
         </section>
-        {!session.guest && <UnitFiles unitId={id} files={files} />}
-      </div>
+
       <section className="panel"><h2><Layers3 />構成用品一覧</h2>
         <Table headers={['No.','用品コード','用品名','型番','使用数量']} rows={parts.map(({ part, quantity }, index) => [
           index + 1, part.part_code, <RecordLink entity="parts" id={part.id}>{part.part_name}</RecordLink>, part.part_number ?? '—', quantity,
@@ -112,6 +110,7 @@ export default async function Page({ params, searchParams }: Props) {
       </section>
       <section className="panel"><h2><FileText />詳細情報</h2>{facts(specifications)}</section>
     </div>}
+    {entity !== 'units' && !session.guest && <CatalogFiles entity={entity} recordId={id} files={files} />}
     <div className="bottom"><Link className="button" href={base}><ArrowLeft size={16} />一覧に戻る</Link></div>
   </div>
 }

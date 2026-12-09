@@ -97,6 +97,18 @@ export async function partUsage(db: SupabaseClient, id: number) {
 }
 
 export type UnitFile = { id: number; unit_id: number; file_name: string; file_type: string; file_path: string; created_at: string; updated_at: string }
+export type CatalogAttachment = Pick<UnitFile, 'id' | 'file_name' | 'file_type' | 'created_at' | 'updated_at'>
+export type AttachmentEntity = 'models' | 'parts'
+
+export function attachmentParent(entity: AttachmentEntity) {
+  return entity === 'models' ? 'model_id' : 'part_id'
+}
+
+export async function catalogFiles(db: SupabaseClient, entity: AttachmentEntity, id: number) {
+  return result(await db.from('catalog_files').select('id,file_name,file_type,created_at,updated_at')
+    .eq(attachmentParent(entity), id).order('id').overrideTypes<CatalogAttachment[], { merge: false }>()) ?? []
+}
+
 export async function unitFiles(db: SupabaseClient, id: number) {
   return result(await db.from('unit_files').select('id,unit_id,file_name,file_type,created_at,updated_at').eq('unit_id', id).order('id')
     .overrideTypes<Omit<UnitFile, 'file_path'>[], { merge: false }>()) ?? []
