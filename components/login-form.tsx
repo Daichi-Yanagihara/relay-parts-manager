@@ -11,7 +11,7 @@ export function LoginForm({ configured, confirmation }: { configured: boolean; c
   return <main className="login">
     <section className="login-main">
       <div className="panel login-card">
-        <div className="login-heading"><div className="brand-mark"><Cpu /></div><h1>用品管理システム</h1></div>
+        <div className="login-heading"><div className="brand-mark"><Cpu /></div><h1>構成管理システム</h1></div>
 
         {confirmation && <p className="notice">確認リンクからログインできませんでした。メール確認済みの方は、登録時に発行されたユーザーIDでログインしてください。</p>}
         <form action={action}>
