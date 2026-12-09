@@ -8,7 +8,7 @@ import { attachmentAccept, attachmentExtension, attachmentLimit } from '@/lib/at
 import { message, request } from './request'
 import { Table } from './ui'
 
-export function CatalogFiles({ entity, recordId, files }: { entity: AttachmentEntity; recordId: number; files: CatalogAttachment[] }) {
+export function CatalogFiles({ entity, recordId, files, canManage }: { entity: AttachmentEntity; recordId: number; files: CatalogAttachment[]; canManage: boolean }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState<number | null>(null)
@@ -49,7 +49,7 @@ export function CatalogFiles({ entity, recordId, files }: { entity: AttachmentEn
     <Table headers={['ファイル名','登録日','更新日','操作']} rows={files.map(file => [
       file.file_name, dateLabel(file.created_at), dateLabel(file.updated_at),
       <div className="actions"><a className="button outline" href={`/api/files/${file.id}/catalog-download`}><Download size={16} />ダウンロード</a>
-        <button type="button" disabled={busy} onClick={() => setSelected(file.id)}>差し替え</button><button type="button" className="danger" disabled={busy} onClick={() => remove(file.id)}>削除</button></div>,
+        {canManage && <><button type="button" disabled={busy} onClick={() => setSelected(file.id)}>差し替え</button><button type="button" className="danger" disabled={busy} onClick={() => remove(file.id)}>削除</button></>}</div>,
     ])} empty="添付資料がありません。" />
     <form className="actions bottom" onSubmit={save}>
       <label>{selected ? `${files.find(file => file.id === selected)?.file_name ?? ''}を差し替え` : '添付資料を登録（PDF・Word・Excelなど、4 MiB以下）'}

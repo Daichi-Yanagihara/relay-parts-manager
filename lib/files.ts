@@ -16,7 +16,7 @@ export async function fileDownload(db: SupabaseClient, id: number, catalog = fal
   return NextResponse.redirect(data.signedUrl, { status: 303, headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } })
 }
 
-export async function fileSave(request: Request, db: SupabaseClient, entity: AttachmentEntity | 'units', recordId: number, fileId: number | null) {
+export async function fileSave(request: Request, db: SupabaseClient, entity: AttachmentEntity | 'units', recordId: number, fileId: number | null, uploaderId: string) {
   const length = Number(request.headers.get('content-length'))
   if (length > maxSize + 65536) throw new HttpError(422, 'ファイルは4 MiB以下にしてください。')
   await requireRecord(db, entity, recordId)
@@ -38,7 +38,9 @@ export async function fileSave(request: Request, db: SupabaseClient, entity: Att
     ? result(await db.from(table).select('id,file_path').match({ id: fileId, ...parent }).single())
     : null
   const bucket = db.storage.from(legacy ? legacyBucket : catalogBucket)
-  const file_path = `${entity}/${recordId}/${crypto.randomUUID()}.${extension}`
+  const prefix = legacy ? entity : `${uploaderId}/${entity}`
+  const directory = previous?.file_path.slice(0, previous.file_path.lastIndexOf('/') + 1) || `${prefix}/${recordId}/`
+  const file_path = `${directory}${crypto.randomUUID()}.${extension}`
   const { error } = await bucket.upload(file_path, target, { contentType, upsert: false })
   if (error) throw new HttpError(500, 'ファイルをアップロードできませんでした。')
   const values = { file_name: target.name, file_type: contentType, file_path }
@@ -47,7 +49,7 @@ export async function fileSave(request: Request, db: SupabaseClient, entity: Att
     saved = previous
       ? result(await db.from(table).update(values)
         .match({ id: previous.id, ...parent, file_path: previous.file_path }).select().maybeSingle())
-      : result(await db.from(table).insert({ ...values, ...parent }).select().single())
+      : result(await db.from(table).insert({ ...values, ...parent, ...(legacy ? {} : { uploader_id: uploaderId }) }).select().single())
     if (!saved) throw new HttpError(409, '添付資料が更新されています。画面を再読み込みしてください。')
   } catch (cause) {
     // The Storage deletion policy independently checks that no metadata references the object.

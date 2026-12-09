@@ -76,7 +76,7 @@ export default async function Page({ params, searchParams }: Props) {
   </div>
   const linked = entity === 'models' ? await Promise.all([modelUnits(db, id), choices(db, 'units')]) : null
   const usage = entity === 'parts' ? await partUsage(db, id) : []
-  const files = entity !== 'units' && !session.guest ? await catalogFiles(db, entity, id) : []
+  const files = entity !== 'units' ? await catalogFiles(db, entity, id) : []
   return <div className="record-detail">
     <Heading entity={entity} title={meta.label + '詳細'} actions={<>
       {entity === 'units' && <Link className="button outline" href={recordPath + '/parts'}><Layers3 size={16} />用品構成を編集</Link>}
@@ -110,7 +110,7 @@ export default async function Page({ params, searchParams }: Props) {
       </section>
       <section className="panel"><h2><FileText />詳細情報</h2>{facts(specifications)}</section>
     </div>}
-    {entity !== 'units' && !session.guest && <CatalogFiles entity={entity} recordId={id} files={files} />}
+    {entity !== 'units' && <CatalogFiles entity={entity} recordId={id} files={files} canManage={!session.guest} />}
     <div className="bottom"><Link className="button" href={base}><ArrowLeft size={16} />一覧に戻る</Link></div>
   </div>
 }

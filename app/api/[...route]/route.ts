@@ -103,7 +103,7 @@ const route = handle(async (request, path, db, user) => {
       }
       if (child && method === 'DELETE' && entity !== 'units') return fileDelete(db, entity, id, input(idSchema, child))
       if ((!child && method === 'POST') || (child && method === 'PATCH')) {
-        return fileSave(request, db, entity, id, child ? input(idSchema, child) : null)
+        return fileSave(request, db, entity, id, child ? input(idSchema, child) : null, user)
       }
     }
     throw missing()
