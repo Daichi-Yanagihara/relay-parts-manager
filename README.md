@@ -6,7 +6,7 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成管理Webア�
 
 ## サイトイメージ
 
-![ログイン画面](./docs/機種一覧画面.png)
+![ログイン画面](./docs/ログイン画面.png)
 
 ## サイトURL
 
@@ -28,7 +28,7 @@ https://relay-parts-manager.vercel.app
 - **デプロイ先（予定）** — Vercel
 
 ## 設計ドキュメント
-[要件定義・基本設計・詳細設計の一覧_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1yBssPgoUI_8TMwVZA2hWOLQj3-l7oirLB2FQ1YJgCww/edit?usp=sharing)
+[要件定義・基本設計・詳細設計の一覧_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1r1UK1_xckCNeZ0vFPF56s1z-CuHYhuZDHNPG3CnaQbI/edit?usp=sharing)
 
 詳細設計時のワイヤーフレーム、ER図、ワークフロー図の画像はdocsディレクトリに格納しています。（[こちらからアクセス](./docs/)）
 
