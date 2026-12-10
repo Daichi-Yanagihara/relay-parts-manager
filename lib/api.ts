@@ -39,6 +39,7 @@ export function handle(run: (request: Request, path: string[], db: Awaited<Retur
       const path = (await context.params).route
       const catalogFileRoute = (path[0] === 'models' || path[0] === 'parts') && path[2] === 'files'
       const guestFileRoute = (catalogFileRoute && !path[3] && ['GET', 'POST'].includes(request.method)) ||
+        (catalogFileRoute && path.length === 4 && request.method === 'DELETE') ||
         (path[0] === 'files' && path[2] === 'catalog-download' && request.method === 'GET')
       if (user.guest && (path[0] === 'files' || path[2] === 'files') && !guestFileRoute) {
         throw new HttpError(403, 'この添付資料操作には登録済みアカウントが必要です。')
