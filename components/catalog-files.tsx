@@ -66,10 +66,9 @@ export function CatalogFiles({ entity, recordId, files, canManage }: { entity: A
     <form className="bottom" onSubmit={save}>
       <p>{selected ? `${files.find(file => file.id === selected)?.file_name ?? ''}を差し替え` : '添付資料を登録（PDF・Word・Excelなど、4 MiB以下）'}</p>
       <div className="actions mt-2">
-        <input key={selected ?? 'new'} ref={fileInput} className="hidden" type="file" name="file" accept={attachmentAccept} disabled={busy}
+        <input key={selected ?? 'new'} ref={fileInput} style={{ display: 'none' }} type="file" name="file" accept={attachmentAccept} disabled={busy}
           onChange={event => setFileName(event.currentTarget.files?.[0]?.name ?? '')} />
         <button type="button" className="outline" disabled={busy} onClick={() => fileInput.current?.click()}><FolderOpen size={16} />ファイルを選択</button>
-        <span className="min-w-0 wrap-anywhere" aria-live="polite">{fileName || 'ファイルが選択されていません'}</span>
         <button className="primary" disabled={busy || !fileName}>{busy ? '処理中…' : selected ? '差し替えを保存' : 'アップロード'}</button>
         {selected && <button type="button" disabled={busy} onClick={() => {
           setSelected(null)
