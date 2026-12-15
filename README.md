@@ -14,7 +14,7 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成を登録・�
 
 ## サイトイメージ
 
-![ログイン画面](./docs/ログイン画面.png)
+![メイン画面](./docs/メイン画面.png)
 
 ## サイトURL
 
@@ -64,8 +64,6 @@ Next.jsとSupabaseで開発した、保護リレー装置の構成を登録・�
 ## アプリの改善案
 
 [アプリの改善案_Googleスプレッドシート](https://docs.google.com/spreadsheets/d/1cloBXOuYtSYKI_19MN-bYcNsx5dffMjf82BcEO-ODDw/edit?usp=sharing)
-
-- **機種差分比較とAI要約** — 別ブランチで試作。ユニット・用品の追加・削除・数量差はDBのデータから計算し、PythonからGemini APIを呼び出して差分の要約と流用時の確認点を生成する構成です。実APIを使った画面検証と公開サイトへの反映は未実施です。
 
 ## 備考
 
